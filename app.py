@@ -8,8 +8,12 @@ from contextlib import closing
 from urllib.parse import urlsplit
 
 from flask import Flask, abort, jsonify, redirect, render_template, request, url_for
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 app = Flask(__name__)
+# No GitHub Codespaces o app fica atrás de um proxy: usa o endereço público nos links.
+if os.environ.get("CODESPACES") == "true":
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
 app.config["DATABASE"] = os.path.join(os.path.dirname(os.path.abspath(__file__)), "encurlink.db")
 
 ALPHABET = string.ascii_letters + string.digits
